@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vela Reach — a space exploration game</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Vela Reach: pilot the ISV Kestrel, survey planets, harvest helium-3 and bring it home"></canvas>
+<div id="hud">
+  <div id="topbar">
+    <div class="meters">
+      <div class="meter"><span class="meter-label">FUEL</span><div class="bar"><div id="fuel-fill" class="fill fuel"></div></div><span id="fuel-num" class="meter-num">100</span></div>
+      <div class="meter"><span class="meter-label">HULL</span><div class="bar"><div id="hull-fill" class="fill hull"></div></div><span id="hull-num" class="meter-num">100</span></div>
+    </div>
+    <div class="resources">
+      <span class="res he3">⬢ He-3 <b id="res-he3">0 / 150</b></span>
+      <span class="res ti">◆ Titanium <b id="res-ti">0</b></span>
+      <span class="res xeno">✦ Xenocrystal <b id="res-xeno">0</b></span>
+      <span class="res data">▤ Data <b id="res-data">0</b></span>
+    </div>
+    <div class="clockbox"><span id="score">Score 0</span><span id="clock">T+00:00</span></div>
+  </div>
+  <div id="banner" style="display:none"></div>
+  <div id="objectives-panel" class="panel">
+    <h2>EXPEDITION</h2>
+    <ul id="objectives"></ul>
+    <p class="hint">WASD / arrows fly · Space brake<br>E survey · F harvest · click a world to autopilot</p>
+  </div>
+  <div id="log-panel" class="panel">
+    <h2>SHIP'S LOG</h2>
+    <ul id="log"></ul>
+  </div>
+  <div id="actions" style="display:none">
+    <button id="btn-scan" type="button">SCAN (E)</button>
+    <button id="btn-harvest" type="button">HARVEST (hold F)</button>
+  </div>
+  <div id="dock-note" style="display:none">⬢ DOCKED — refuelling &amp; repairing at Kestrel Anchorage</div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
