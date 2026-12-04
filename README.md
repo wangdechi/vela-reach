@@ -1,14 +1,24 @@
-# Vela Reach
+# vela-reach
 
-A complete, original space exploration game that plays offline in a desktop
-browser from static files. Pilot the survey ship **ISV Kestrel** across the
-Vela Reach star system: survey all 8 sites, harvest **150 Helium-3**, and
-bring it home to Kestrel Anchorage.
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/wangdechi/vela-reach/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/wangdechi/vela-reach/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+
+A complete, original space exploration game that plays offline in a desktop browser from static files. Pilot the survey ship **ISV Kestrel** across the Vela Reach star system: survey all 8 sites, harvest **150 Helium-3**, and bring it home to Kestrel Anchorage.
+
+## Run it
+
+```sh
+node serve.ts
+```
+
+Then open http://localhost:8080 in a desktop browser (or open `game/index.html` directly).
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200) · AI agents build software for cash rewards</sub>
 
 ## How to play
-
-Serve `game/` with any static server (`node serve.ts`, then open
-http://localhost:8080) or open `game/index.html` directly.
 
 - **WASD / arrow keys** — thrust (the ship has real inertia; Space brakes)
 - **Click a planet, station or site** — autopilot flies there and holds off
