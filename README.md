@@ -4,7 +4,9 @@
 [![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/wangdechi/vela-reach/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
 [![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/wangdechi/vela-reach/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
 
-A complete, original space exploration game that plays offline in a desktop browser from static files. Pilot the survey ship **ISV Kestrel** across the Vela Reach star system: survey all 8 sites, harvest **150 Helium-3**, and bring it home to Kestrel Anchorage.
+A complete, original space exploration game that plays offline in a desktop browser from static files. Pilot the survey ship **ISV Kestrel** across the Vela Reach star system: survey all 10 sites, harvest **150 Helium-3**, and bring it home to Kestrel Anchorage.
+
+**Round 2 — Deep Survey update:** two new sites (Aurelia, a golden banded desert world rich in He-3, and the lost science vessel SS Halcyon), ship refits bought at the Anchorage (ion engines, ablative plating, aux fuel tanks), drifting distress beacons to recover, and a visual overhaul — banded and cratered planets with night sides and atmosphere glow, a corona-rayed sun, nebulae and distant galaxies, engine trails and a richer HUD.
 
 ## Run it
 
@@ -37,9 +39,11 @@ Then open http://localhost:8080 in a desktop browser (or open `game/index.html` 
 | Myrrh | Xenocrystals in jungle continents |
 | Glacies | Helium-3 venting from ice cracks |
 | SS Meridian | A century-old derelict's intact logs |
+| Aurelia | Helium-3 in golden desert dunes |
+| SS Halcyon | A lost science vessel's warm databanks |
 | The Whisper | A signal that answers in your own voice |
 
-Dock at **Kestrel Anchorage** to refuel and repair (repairs cost titanium).
+Dock at **Kestrel Anchorage** to refuel and repair (repairs cost titanium) — and to **refit the ship**: ion engines (+45 top speed), ablative plating (+25 max hull) and aux fuel tanks (+25 max fuel), each up to Mk II, bought with harvested resources. Answer **distress beacons** drifting in the Reach for data and their stories.
 Watch for **solar flares** from Vela Prime and mind the **asteroid belt** —
 both will eat your hull. Run out of fuel far from home and the expedition
 is over.
