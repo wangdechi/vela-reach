@@ -58,7 +58,7 @@ function nearInfo(state) {
       if (d < 70) { harvest = 'Asteroid'; break; }
     }
   }
-  return { survey, harvest, docked: state.docked };
+  return { survey, harvest, docked: state.docked, upgrades: world.upgradeInfo() };
 }
 
 function runShot(name) {
@@ -90,6 +90,7 @@ function runGame() {
     onSurvey() { surveyPressed = true; audio.unlock(); },
     onHarvestDown() { buttonHarvest = true; audio.unlock(); },
     onHarvestUp() { buttonHarvest = false; },
+    onUpgrade(kind) { if (world.applyUpgrade(kind)) audio.dock(); },
   });
 
   function announce(message) {
@@ -102,7 +103,7 @@ function runGame() {
     accumulator = 0;
     screen = SCREEN_PLAY;
     renderer.setMode('follow');
-    announce('Playing. Survey all 8 sites, harvest 150 Helium-3, and bring it home.');
+    announce('Playing. Survey all 10 sites, harvest 150 Helium-3, and bring it home.');
   }
 
   function endGame(won) {

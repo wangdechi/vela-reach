@@ -70,8 +70,9 @@ function flyToward(world, bodyId, seconds) {
 /**
  * Set `world` to the named scene and return the screen to draw over it.
  * start: title over the whole system. play: mid-expedition, two surveys
- * done and He-3 in the hold. survey: mid-survey at Myrrh, ring half full.
- * end: the full expedition tour, won and docked at home.
+ * done and He-3 in the hold, flying for the outer system. survey:
+ * mid-survey at Aurelia, ring half full. end: the full expedition tour,
+ * won and docked at home.
  */
 export function stageShot(name, world) {
   world.reset();
@@ -80,23 +81,23 @@ export function stageShot(name, world) {
     return { screen: SCREEN_TITLE, best: 0 };
   }
   if (name === 'survey') {
-    // Fly to Myrrh and freeze the frame mid-survey: the scan ring half
+    // Fly to Aurelia and freeze the frame mid-survey: the scan ring half
     // full, the log showing the approach, the SCAN button live.
-    flyTo(world, 'myrrh', 90);
-    const body = world.bodyById('myrrh');
+    flyTo(world, 'aurelia', 90);
+    const body = world.bodyById('aurelia');
     let pressed = false;
     for (let i = 0; i < 30 / STEP; i += 1) {
       const gap = Math.hypot(world.state.ship.x - body.x, world.state.ship.y - body.y) - body.def.radius;
       const survey = !pressed && gap < 90 && !body.surveyed;
       if (survey) pressed = true;
-      world.step(STEP, { setTarget: 'myrrh', survey }, false);
+      world.step(STEP, { setTarget: 'aurelia', survey }, false);
       if (world.state.surveyProgress > 0.5 || body.surveyed) break;
       if (world.state.won || world.state.lost) break;
     }
     return { screen: SCREEN_PLAY, best: world.state.score };
   }
   if (name === 'end') {
-    const tour = ['cinder', 'zephyria', 'thalassa', 'myrrh', 'ferrum', 'glacies', 'meridian', 'whisper'];
+    const tour = ['cinder', 'zephyria', 'thalassa', 'myrrh', 'ferrum', 'glacies', 'aurelia', 'halcyon', 'meridian', 'whisper'];
     for (const id of tour) {
       if (world.state.res.fuel < 30) refuel(world, 30);
       surveyAt(world, id, 90);
@@ -116,6 +117,6 @@ export function stageShot(name, world) {
   surveyAt(world, 'zephyria', 90);
   harvestFor(world, 'zephyria', 14, (s) => s.res.he3 >= 60);
   surveyAt(world, 'thalassa', 90);
-  flyToward(world, 'myrrh', 9);
+  flyToward(world, 'aurelia', 8);
   return { screen: SCREEN_PLAY, best: world.state.score };
 }

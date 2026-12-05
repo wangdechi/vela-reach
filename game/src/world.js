@@ -4,7 +4,7 @@
 // happened as bit flags, so the caller can react (sounds, announcements)
 // without the world knowing about screens or sound. Nothing here allocates
 // after createWorld returns, except log entries.
-import { BELT, BODIES, FIELD, FLARE, RES, SHIP, SURVEY_SITES } from './config.js';
+import { BEACON, BELT, BODIES, FIELD, FLARE, RES, SHIP, SURVEY_SITES, UPGRADES } from './config.js';
 
 export const EVENT_SURVEY = 1;
 export const EVENT_HARVEST = 2;
@@ -51,7 +51,15 @@ export function createWorld(random) {
     docked: false, autopilot: null, detour: null, surveyTarget: null, surveyProgress: 0,
     harvesting: null, flarePhase: 'idle', flareTimer: FLARE.every, flareWarned: false,
     strandedTimer: 0, fuelWarned: false, harvestTick: 0,
+    upgrades: { engine: 0, hull: 0, tank: 0 },
+    fuelMax: RES.fuelMax, hullMax: RES.hullMax, maxSpeed: SHIP.maxSpeed,
+    beacons: [],
   };
+
+  const BEACON_TEXTS = [
+    'a frozen escape pod, its occupant long gone — but the flight recorder survived.',
+    'a drifting cargo container stamped with a pre-Expansion logo.',
+  ];
 
   function bodyPos(body, elapsed) {
     const def = body.def;
@@ -111,8 +119,59 @@ export function createWorld(random) {
     state.docked = false; state.autopilot = null; state.detour = null; state.surveyTarget = null; state.surveyProgress = 0;
     state.harvesting = null; state.flarePhase = 'idle'; state.flareTimer = FLARE.every;
     state.flareWarned = false; state.strandedTimer = 0; state.fuelWarned = false; state.harvestTick = 0;
+    state.upgrades = { engine: 0, hull: 0, tank: 0 };
+    state.fuelMax = RES.fuelMax; state.hullMax = RES.hullMax; state.maxSpeed = SHIP.maxSpeed;
+    // Distress beacons, placed away from the sun and from each other.
+    state.beacons = [];
+    for (let i = 0; i < BEACON.count; i += 1) {
+      let x = 0;
+      let y = 0;
+      for (let tries = 0; tries < 60; tries += 1) {
+        x = 300 + random() * (FIELD.width - 600);
+        y = 300 + random() * (FIELD.height - 600);
+        if (dist(x, y, SUN.x, SUN.y) < 700) continue;
+        if (dist(x, y, 1050, 480) < 300) continue;
+        if (state.beacons.some((b) => dist(x, y, b.x, b.y) < 500)) continue;
+        break;
+      }
+      state.beacons.push({ x, y, done: false, text: BEACON_TEXTS[i % BEACON_TEXTS.length] });
+    }
     updateBodies();
-    addLog('Expedition launched from Kestrel Anchorage. Survey all 8 sites and bring home 150 He-3.');
+    addLog(`Expedition launched from Kestrel Anchorage. Survey all ${SURVEY_SITES.length} sites and bring home ${RES.he3Goal} He-3.`);
+    addLog('Distress beacons detected somewhere in the Reach — worth a detour.');
+  }
+
+  /** Buy a ship refit at the Anchorage while docked. Returns true if installed. */
+  function applyUpgrade(kind) {
+    const def = UPGRADES[kind];
+    if (!def || !state.docked || state.won || state.lost) return false;
+    const level = state.upgrades[kind];
+    if (level >= def.max) return false;
+    for (const k of Object.keys(def.cost)) if (res[k] < def.cost[k]) return false;
+    for (const k of Object.keys(def.cost)) res[k] -= def.cost[k];
+    state.upgrades[kind] = level + 1;
+    if (kind === 'engine') state.maxSpeed = SHIP.maxSpeed + 45 * state.upgrades.engine;
+    if (kind === 'hull') {
+      state.hullMax = RES.hullMax + 25 * state.upgrades.hull;
+      res.hull = Math.min(state.hullMax, res.hull + 25);
+    }
+    if (kind === 'tank') {
+      state.fuelMax = RES.fuelMax + 25 * state.upgrades.tank;
+      res.fuel = Math.min(state.fuelMax, res.fuel + 25);
+    }
+    addLog(`${def.name} installed (Mk ${level + 1}). ${def.desc}.`);
+    return true;
+  }
+
+  /** Upgrade rows for the HUD: cost, level and whether the ship can afford one now. */
+  function upgradeInfo() {
+    return Object.keys(UPGRADES).map((kind) => {
+      const def = UPGRADES[kind];
+      const level = state.upgrades[kind];
+      const affordable = state.docked && level < def.max
+        && Object.keys(def.cost).every((k) => res[k] >= def.cost[k]);
+      return { kind, name: def.name, desc: def.desc, cost: def.cost, level, max: def.max, affordable };
+    });
   }
 
   /** Thrust vector (-1..1 each axis) that flies the ship to a point and stops there. */
@@ -122,7 +181,7 @@ export function createWorld(random) {
     const d = Math.hypot(dx, dy);
     const speed = Math.hypot(ship.vx, ship.vy);
     if (d < 24 && speed < 12) return { ux: 0, uy: 0, arrived: true };
-    const want = Math.min(SHIP.maxSpeed, 60 + d * 0.9);
+    const want = Math.min(state.maxSpeed, 60 + d * 0.9);
     const wvx = (dx / (d || 1)) * want;
     const wvy = (dy / (d || 1)) * want;
     const ux = Math.max(-1, Math.min(1, (wvx - ship.vx) / 90));
@@ -244,9 +303,9 @@ export function createWorld(random) {
     ship.vx *= dragK;
     ship.vy *= dragK;
     const speed = Math.hypot(ship.vx, ship.vy);
-    if (speed > SHIP.maxSpeed) {
-      ship.vx *= SHIP.maxSpeed / speed;
-      ship.vy *= SHIP.maxSpeed / speed;
+    if (speed > state.maxSpeed) {
+      ship.vx *= state.maxSpeed / speed;
+      ship.vy *= state.maxSpeed / speed;
     }
     ship.x = Math.max(20, Math.min(FIELD.width - 20, ship.x + ship.vx * dt));
     ship.y = Math.max(20, Math.min(FIELD.height - 20, ship.y + ship.vy * dt));
@@ -312,9 +371,9 @@ export function createWorld(random) {
       events |= EVENT_DOCK;
     }
     if (state.docked) {
-      if (res.fuel < RES.fuelMax) res.fuel = Math.min(RES.fuelMax, res.fuel + RES.refuelRate * dt);
-      if (res.hull < RES.hullMax && res.titanium >= 1) {
-        const fix = Math.min(RES.repairRate * dt, RES.hullMax - res.hull, res.titanium / RES.repairTitaniumPerHull);
+      if (res.fuel < state.fuelMax) res.fuel = Math.min(state.fuelMax, res.fuel + RES.refuelRate * dt);
+      if (res.hull < state.hullMax && res.titanium >= 1) {
+        const fix = Math.min(RES.repairRate * dt, state.hullMax - res.hull, res.titanium / RES.repairTitaniumPerHull);
         res.hull += fix;
         res.titanium = Math.max(0, res.titanium - fix * RES.repairTitaniumPerHull);
       }
@@ -324,6 +383,15 @@ export function createWorld(random) {
         state.score = scoreNow();
         events |= addLog(`Expedition complete — ${surveyed} sites surveyed, ${Math.floor(res.he3)} He-3 delivered.`);
         events |= EVENT_WIN;
+      }
+    }
+
+    // --- distress beacons: fly within range to recover one ---
+    for (const b of state.beacons) {
+      if (!b.done && dist(ship.x, ship.y, b.x, b.y) < BEACON.range) {
+        b.done = true;
+        res.data += BEACON.rewardData;
+        events |= addLog(`Distress beacon recovered: ${b.text} (+${BEACON.rewardData} Data)`);
       }
     }
 
@@ -419,5 +487,5 @@ export function createWorld(random) {
   }
 
   reset();
-  return { state, reset, step, bodyById, nearestSurveyable, autopilotThrust, SUN };
+  return { state, reset, step, bodyById, nearestSurveyable, autopilotThrust, applyUpgrade, upgradeInfo, SUN };
 }

@@ -30,6 +30,8 @@ export function createHud() {
   const harvestBtn = el('btn-harvest');
   const dockNote = el('dock-note');
   const banner = el('banner');
+  const upgradesPanel = el('upgrades-panel');
+  const upgradesBox = el('upgrades');
 
   const cache = new Map();
   function set(node, value) {
@@ -48,6 +50,15 @@ export function createHud() {
 
   let lastLogLength = -1;
   let lastSurveyedKey = '';
+  let lastUpgradesKey = '';
+
+  function costText(cost) {
+    const parts = [];
+    if (cost.titanium) parts.push(`${cost.titanium} Ti`);
+    if (cost.data) parts.push(`${cost.data} Data`);
+    if (cost.xeno) parts.push(`${cost.xeno} Xeno`);
+    return parts.join(' + ');
+  }
 
   /** Sync every HUD element from the world state. `near` is { survey, harvest, docked }. */
   function update(state, screen, near) {
@@ -57,9 +68,9 @@ export function createHud() {
     if (!visible) return;
 
     const res = state.res;
-    setWidth(fuelFill, (res.fuel / RES.fuelMax) * 100);
+    setWidth(fuelFill, (res.fuel / state.fuelMax) * 100);
     set(fuelNum, `${Math.floor(res.fuel)}`);
-    setWidth(hullFill, (res.hull / RES.hullMax) * 100);
+    setWidth(hullFill, (res.hull / state.hullMax) * 100);
     set(hullNum, `${Math.floor(res.hull)}`);
     fuelFill.classList.toggle('low', res.fuel < 20);
     hullFill.classList.toggle('low', res.hull < 30);
@@ -71,14 +82,16 @@ export function createHud() {
     set(clock, fmtClock(state.elapsed));
 
     const surveyed = state.bodies.filter((b) => SURVEY_SITES.includes(b.def.id) && b.surveyed);
-    const key = surveyed.map((b) => b.def.id).join(',') + '|' + Math.floor(res.he3);
+    const beaconsDone = state.beacons.filter((b) => b.done).length;
+    const key = surveyed.map((b) => b.def.id).join(',') + '|' + Math.floor(res.he3) + '|' + beaconsDone;
     if (key !== lastSurveyedKey) {
       lastSurveyedKey = key;
-      const names = { cinder: 'Cinder', thalassa: 'Thalassa', ferrum: 'Ferrum', zephyria: 'Zephyria', myrrh: 'Myrrh', glacies: 'Glacies', meridian: 'SS Meridian', whisper: 'The Whisper' };
+      const names = { cinder: 'Cinder', thalassa: 'Thalassa', ferrum: 'Ferrum', zephyria: 'Zephyria', myrrh: 'Myrrh', glacies: 'Glacies', aurelia: 'Aurelia', meridian: 'SS Meridian', halcyon: 'SS Halcyon', whisper: 'The Whisper' };
       objectives.innerHTML = SURVEY_SITES.map((id) => {
         const done = surveyed.some((b) => b.def.id === id);
         return `<li class="${done ? 'done' : ''}">${done ? '✓' : '○'} ${names[id]}</li>`;
-      }).join('') + `<li class="${res.he3 >= RES.he3Goal ? 'done' : ''}">${res.he3 >= RES.he3Goal ? '✓' : '○'} Deliver ${RES.he3Goal} He-3 home</li>`;
+      }).join('') + `<li class="${res.he3 >= RES.he3Goal ? 'done' : ''}">${res.he3 >= RES.he3Goal ? '✓' : '○'} Deliver ${RES.he3Goal} He-3 home</li>`
+        + `<li class="${beaconsDone === state.beacons.length ? 'done' : ''}">${beaconsDone === state.beacons.length ? '✓' : '○'} ◈ Beacons ${beaconsDone}/${state.beacons.length}</li>`;
     }
 
     if (state.log.length !== lastLogLength) {
@@ -97,6 +110,21 @@ export function createHud() {
       harvestBtn.textContent = near.harvest ? `HARVEST ${near.harvest.toUpperCase()} (hold F)` : 'HARVEST (hold F)';
     }
     dockNote.style.display = near && near.docked ? '' : 'none';
+    const showUpgrades = near && near.docked && near.upgrades;
+    upgradesPanel.style.display = showUpgrades ? '' : 'none';
+    if (showUpgrades) {
+      const ukey = near.upgrades.map((u) => `${u.kind}${u.level}${u.affordable ? 1 : 0}`).join('|') + '|' + Math.floor(res.titanium) + '|' + Math.floor(res.data);
+      if (ukey !== lastUpgradesKey) {
+        lastUpgradesKey = ukey;
+        upgradesBox.innerHTML = near.upgrades.map((u) => {
+          const maxed = u.level >= u.max;
+          const label = maxed
+            ? `${u.name} — MAX (Mk ${u.level})`
+            : `${u.name} — <span class="cost">${costText(u.cost)}</span> · ${u.desc} (Mk ${u.level}/${u.max})`;
+          return `<button type="button" data-kind="${u.kind}" ${u.affordable ? '' : 'disabled'}>${label}</button>`;
+        }).join('');
+      }
+    }
     if (state.flarePhase === 'warn') {
       banner.style.display = '';
       banner.textContent = '⚠ SOLAR FLARE INCOMING — KEEP CLEAR OF VELA PRIME';
@@ -113,6 +141,10 @@ export function createHud() {
       harvestBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); handlers.onHarvestDown(); });
       harvestBtn.addEventListener('pointerup', handlers.onHarvestUp);
       harvestBtn.addEventListener('pointerleave', handlers.onHarvestUp);
+      upgradesBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-kind]');
+        if (btn && handlers.onUpgrade) handlers.onUpgrade(btn.dataset.kind);
+      });
     },
   };
 }
